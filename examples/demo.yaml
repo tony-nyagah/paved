@@ -1,0 +1,14 @@
+name: demo
+image: traefik/whoami:v1.11
+port: 80
+domain: demo.127.0.0.1.nip.io
+replicas: 1
+healthPath: /
+env:
+  APP_ENV: local
+postgres:
+  enabled: true
+  password: local-dev-only
+backup:
+  schedule: "0 2 * * *"
+  retentionDays: 7

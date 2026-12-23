@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Spec.Name }}
+  namespace: {{ .Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Spec.Name }}
+    app.kubernetes.io/managed-by: paved
+spec:
+  replicas: {{ .Spec.Replicas }}
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Spec.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Spec.Name }}
+        app.kubernetes.io/managed-by: paved
+    spec:
+      containers:
+        - name: app
+          image: {{ quote .Spec.Image }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: {{ .Spec.Port }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Spec.Name }}-config
+{{- if .Postgres }}
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Spec.Name }}-secrets
+                  key: postgres-password
+{{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ quote .Spec.HealthPath }}
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: {{ quote .Spec.HealthPath }}
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

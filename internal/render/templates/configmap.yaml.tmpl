@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Spec.Name }}-config
+  namespace: {{ .Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Spec.Name }}
+    app.kubernetes.io/managed-by: paved
+{{- if .ConfigData }}
+data:
+{{- range $key, $value := .Spec.Env }}
+  {{ $key }}: {{ quote $value }}
+{{- end }}
+{{- if .Postgres }}
+  POSTGRES_HOST: {{ quote (printf "%s-postgres" .Spec.Name) }}
+  POSTGRES_DB: {{ quote .Spec.Name }}
+  POSTGRES_USER: "paved"
+{{- end }}
+{{- else }}
+data: {}
+{{- end }}
