@@ -69,9 +69,9 @@ The demo uses the existing `oracle-server-backups` R2 bucket with prefix `paved/
 Verified on Oracle on 2026-12-25:
 
 ```text
-backup written: /backups/demo-20261225T151510Z.dump (2622 bytes)
-offsite upload written: r2:oracle-server-backups/paved/demo/demo-20261225T151510Z.dump
-offsite copy verified byte-for-byte: r2:oracle-server-backups/paved/demo/demo-20261225T151510Z.dump
+backup written: /backups/demo-20261225T153245Z.dump (2622 bytes)
+offsite upload written: r2:oracle-server-backups/paved/demo/demo-20261225T153245Z.dump
+offsite copy verified byte-for-byte: r2:oracle-server-backups/paved/demo/demo-20261225T153245Z.dump
 restore verified: 1 public tables
 offsite retention applied: keeping 7 days
 ```
