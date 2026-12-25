@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: paved-demo-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: paved-demo
+      rules:
+        - alert: PavedDemoDown
+          expr: kube_deployment_status_replicas_available{namespace="paved-demo",deployment="demo"} < 1
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "paved demo app is unavailable"
+            description: "Deployment paved-demo/demo has no available replicas."
+
+        - alert: PavedDemoBackupJobFailed
+          expr: kube_job_status_failed{namespace="paved-demo",job_name=~"demo-backup.*"} > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "paved demo backup job failed"
+            description: "A backup Job in paved-demo failed. Check its logs and R2 credentials."
