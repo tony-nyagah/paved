@@ -54,8 +54,30 @@ kubectl -n paved-demo create secret generic demo-secrets \
 kubectl apply -f deploy/argocd/demo-application.yaml
 ```
 
+## R2 offsite backups
+
+The demo uses the existing `pretalx-backups` R2 bucket with prefix `paved/demo/`. The credentials live in the `demo-r2` SealedSecret (`r2-sealedsecret.yaml`). The backup Job:
+
+1. runs `pg_dump`
+2. uploads the dump to `r2:<bucket>/paved/<app>/`
+3. downloads it again
+4. compares the downloaded copy byte-for-byte with the local dump
+5. restores from the downloaded copy into a temporary database
+6. checks the restored database and table count
+7. deletes old local and remote dumps
+
+Verified on Oracle on 2026-12-25:
+
+```text
+backup written: /backups/demo-20261225T151510Z.dump (2622 bytes)
+offsite upload written: r2:pretalx-backups/paved/demo/demo-20261225T151510Z.dump
+offsite copy verified byte-for-byte: r2:pretalx-backups/paved/demo/demo-20261225T151510Z.dump
+restore verified: 1 public tables
+offsite retention applied: keeping 7 days
+```
+
 ## Next
 
-- point `demo.nyagah.me` at `84.12.111.85` as a DNS-only A record
-- add R2 offsite backup upload + restore verification
 - add Prometheus/Grafana and a demo alert
+- add external uptime check
+- add a real tenant

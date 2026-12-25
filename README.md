@@ -14,7 +14,7 @@ Working name. Early slice, not production-ready yet.
 
 ## Status
 
-Current slice: **slice 2 — TLS, GitOps and Oracle deployment**.
+Current slice: **slice 3 — offsite backups and monitoring**.
 
 Working on local k3s:
 
@@ -27,6 +27,8 @@ Working on local k3s:
 - TLS via cert-manager
 - Argo CD GitOps layout
 - Sealed Secrets support
+- Oracle k3s deployment with Argo CD and cert-manager
+- R2 offsite backups with byte-for-byte and restore verification
 
 Not in this slice yet:
 
@@ -167,8 +169,8 @@ retention applied: keeping 7 days
 
 ## Roadmap
 
-- Slice 2: Oracle k3s, cert-manager, Argo CD, Sealed Secrets (in progress)
-- Slice 3: offsite backups to Cloudflare R2, external uptime check, Prometheus/Grafana, alerts
+- Slice 2: Oracle k3s, cert-manager, Argo CD, Sealed Secrets (done)
+- Slice 3: Cloudflare R2 backups (done), external uptime check, Prometheus/Grafana, alerts
 - Slice 4: one real tenant, load test, runbook, and the public case study
 
 ## Related
