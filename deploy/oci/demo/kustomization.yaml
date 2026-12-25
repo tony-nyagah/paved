@@ -12,3 +12,4 @@ resources:
   - backup-pvc.yaml
   - backup-cronjob.yaml
   - sealedsecret.yaml
+  - r2-sealedsecret.yaml
