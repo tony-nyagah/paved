@@ -12,5 +12,6 @@ postgres:
 backup:
   schedule: "0 2 * * *"
   retentionDays: 7
+  r2Secret: demo-r2
 tls:
   enabled: true

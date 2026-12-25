@@ -103,6 +103,16 @@ tls:
 
 This adds a `Certificate` using the `letsencrypt-prod` `ClusterIssuer` and configures the Ingress for TLS. See `examples/oci-demo.yaml`.
 
+Enable offsite R2 backups by referencing a Secret with the R2 credentials:
+
+```yaml
+backup:
+  schedule: "0 2 * * *"
+  r2Secret: demo-r2
+```
+
+The Secret must have `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET`. The backup Job uploads the dump, downloads it again, compares it byte-for-byte, then restores from the downloaded copy before verifying the table count.
+
 ## What gets rendered
 
 | Resource | Purpose |

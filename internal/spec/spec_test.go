@@ -117,6 +117,11 @@ func TestLoadErrors(t *testing.T) {
 			want: "backup requires postgres",
 		},
 		{
+			name: "bad r2 secret name",
+			yaml: "name: demo\nimage: nginx\nport: 80\ndomain: x.test\npostgres:\n  enabled: true\n  password: x\nbackup:\n  r2Secret: Bad_Secret\n",
+			want: "backup.r2Secret must be a lowercase DNS label",
+		},
+		{
 			name: "unknown field",
 			yaml: "name: demo\nimage: nginx\nport: 80\ndomain: x.test\nsurprise: true\n",
 			want: "field surprise not found",

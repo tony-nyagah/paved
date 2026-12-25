@@ -24,6 +24,8 @@ type Data struct {
 	TLS            bool
 	ConfigData     bool
 	GenerateSecret bool
+	R2             bool
+	R2Secret       string
 }
 
 type output struct {
@@ -57,6 +59,10 @@ func Render(s *spec.Spec, outDir string) ([]string, error) {
 		TLS:            s.TLS != nil,
 		ConfigData:     len(s.Env) > 0 || s.Postgres != nil,
 		GenerateSecret: s.Postgres != nil,
+	}
+	if s.Backup != nil && s.Backup.R2Secret != "" {
+		data.R2 = true
+		data.R2Secret = s.Backup.R2Secret
 	}
 	if s.Postgres != nil && s.Postgres.ExistingSecret != "" {
 		data.SecretName = s.Postgres.ExistingSecret

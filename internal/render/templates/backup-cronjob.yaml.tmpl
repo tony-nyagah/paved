@@ -40,6 +40,28 @@ spec:
                       key: postgres-password
                 - name: BACKUP_RETENTION_DAYS
                   value: {{ quote (printf "%d" .Spec.Backup.RetentionDays) }}
+{{- if .R2 }}
+                - name: R2_ACCOUNT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .R2Secret }}
+                      key: R2_ACCOUNT_ID
+                - name: R2_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .R2Secret }}
+                      key: R2_ACCESS_KEY_ID
+                - name: R2_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .R2Secret }}
+                      key: R2_SECRET_ACCESS_KEY
+                - name: R2_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .R2Secret }}
+                      key: R2_BUCKET
+{{- end }}
               command: ["/bin/sh", "-ec"]
               args:
                 - |
@@ -49,22 +71,48 @@ spec:
                   pg_dump -Fc -f "$file"
                   test -s "$file"
                   echo "backup written: $file ($(wc -c < "$file") bytes)"
+                  restore_file="$file"
+{{- if .R2 }}
+
+                  apk add --no-cache rclone >/dev/null
+                  export RCLONE_CONFIG_R2_TYPE=s3
+                  export RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+                  export RCLONE_CONFIG_R2_ACCESS_KEY_ID="${R2_ACCESS_KEY_ID}"
+                  export RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="${R2_SECRET_ACCESS_KEY}"
+                  export RCLONE_CONFIG_R2_ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+                  export RCLONE_CONFIG_R2_ACL=private
+                  remote="r2:${R2_BUCKET}/paved/${PGDATABASE}"
+                  base="$(basename "$file")"
+                  rclone copyto "$file" "${remote}/${base}" --s3-no-check-bucket
+                  echo "offsite upload written: ${remote}/${base}"
+                  restore_file="/tmp/${base}.restore"
+                  rclone copyto "${remote}/${base}" "$restore_file" --s3-no-check-bucket
+                  cmp "$file" "$restore_file"
+                  echo "offsite copy verified byte-for-byte: ${remote}/${base}"
+{{- end }}
 
                   checkdb="${PGDATABASE}_restore_check"
                   cleanup() {
                     psql -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"${checkdb}\" WITH (FORCE);" >/dev/null 2>&1 || true
+{{- if .R2 }}
+                    rm -f "$restore_file"
+{{- end }}
                   }
                   trap cleanup EXIT
 
                   psql -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"${checkdb}\" WITH (FORCE);"
                   psql -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"${checkdb}\";"
-                  pg_restore -d "$checkdb" --no-owner --no-privileges "$file"
+                  pg_restore -d "$checkdb" --no-owner --no-privileges "$restore_file"
                   psql -d "$checkdb" -v ON_ERROR_STOP=1 -Atc "SELECT 1;" >/dev/null
                   tables="$(psql -d "$checkdb" -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';")"
                   echo "restore verified: ${tables} public tables"
 
                   find /backups -name '*.dump' -type f -mtime +"${BACKUP_RETENTION_DAYS}" -delete
                   echo "retention applied: keeping ${BACKUP_RETENTION_DAYS} days"
+{{- if .R2 }}
+                  rclone delete "$remote" --min-age "${BACKUP_RETENTION_DAYS}d" --s3-no-check-bucket || true
+                  echo "offsite retention applied: keeping ${BACKUP_RETENTION_DAYS} days"
+{{- end }}
               volumeMounts:
                 - name: backups
                   mountPath: /backups

@@ -84,6 +84,8 @@ domain: demo.nyagah.me
 postgres:
   enabled: true
   existingSecret: demo-secrets
+backup:
+  r2Secret: demo-r2
 tls:
   enabled: true
 `))
@@ -107,6 +109,10 @@ tls:
 	mustContain(t, dir, "certificate.yaml", "issuerRef:")
 	mustContain(t, dir, "ingress.yaml", "secretName: demo-tls")
 	mustContain(t, dir, "deployment.yaml", "name: demo-secrets")
+	mustContain(t, dir, "backup-cronjob.yaml", "name: demo-r2")
+	mustContain(t, dir, "backup-cronjob.yaml", "R2_ACCOUNT_ID")
+	mustContain(t, dir, "backup-cronjob.yaml", "rclone copyto")
+	mustContain(t, dir, "backup-cronjob.yaml", "offsite copy verified")
 	if strings.Contains(read(t, dir, "kustomization.yaml"), "secret.yaml") {
 		t.Error("kustomization references generated secret.yaml")
 	}

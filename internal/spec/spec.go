@@ -51,6 +51,7 @@ type BackupSpec struct {
 	Schedule      string `yaml:"schedule,omitempty"`
 	Storage       string `yaml:"storage,omitempty"`
 	RetentionDays int    `yaml:"retentionDays,omitempty"`
+	R2Secret      string `yaml:"r2Secret,omitempty"`
 }
 
 type TLSConfig struct {
@@ -172,6 +173,9 @@ func (s *Spec) Validate() error {
 		}
 		if s.Backup.RetentionDays < 1 {
 			return fmt.Errorf("backup.retentionDays must be at least 1: %d", s.Backup.RetentionDays)
+		}
+		if s.Backup.R2Secret != "" && !nameRE.MatchString(s.Backup.R2Secret) {
+			return fmt.Errorf("backup.r2Secret must be a lowercase DNS label: %q", s.Backup.R2Secret)
 		}
 	}
 	return nil
