@@ -38,7 +38,7 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Spec.Name }}-secrets
+                  name: {{ .SecretName }}
                   key: postgres-password
 {{- end }}
           readinessProbe:

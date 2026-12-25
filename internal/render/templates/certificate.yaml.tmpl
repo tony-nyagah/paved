@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Spec.Name }}-tls
+  namespace: {{ .Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Spec.Name }}
+    app.kubernetes.io/managed-by: paved
+spec:
+  secretName: {{ .Spec.Name }}-tls
+  dnsNames:
+    - {{ quote .Spec.Domain }}
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer

@@ -16,11 +16,14 @@ import (
 var templateFS embed.FS
 
 type Data struct {
-	Spec       *spec.Spec
-	Namespace  string
-	Postgres   bool
-	Backup     bool
-	ConfigData bool
+	Spec           *spec.Spec
+	Namespace      string
+	SecretName     string
+	Postgres       bool
+	Backup         bool
+	TLS            bool
+	ConfigData     bool
+	GenerateSecret bool
 }
 
 type output struct {
@@ -32,10 +35,11 @@ type output struct {
 var outputs = []output{
 	{file: "namespace.yaml", tmpl: "namespace.yaml.tmpl"},
 	{file: "configmap.yaml", tmpl: "configmap.yaml.tmpl"},
-	{file: "secret.yaml", tmpl: "secret.yaml.tmpl", needs: func(d Data) bool { return d.Postgres }},
+	{file: "secret.yaml", tmpl: "secret.yaml.tmpl", needs: func(d Data) bool { return d.GenerateSecret }},
 	{file: "deployment.yaml", tmpl: "deployment.yaml.tmpl"},
 	{file: "service.yaml", tmpl: "service.yaml.tmpl"},
 	{file: "ingress.yaml", tmpl: "ingress.yaml.tmpl"},
+	{file: "certificate.yaml", tmpl: "certificate.yaml.tmpl", needs: func(d Data) bool { return d.TLS }},
 	{file: "postgres-service.yaml", tmpl: "postgres-service.yaml.tmpl", needs: func(d Data) bool { return d.Postgres }},
 	{file: "postgres-statefulset.yaml", tmpl: "postgres-statefulset.yaml.tmpl", needs: func(d Data) bool { return d.Postgres }},
 	{file: "backup-pvc.yaml", tmpl: "backup-pvc.yaml.tmpl", needs: func(d Data) bool { return d.Backup }},
@@ -45,11 +49,18 @@ var outputs = []output{
 
 func Render(s *spec.Spec, outDir string) ([]string, error) {
 	data := Data{
-		Spec:       s,
-		Namespace:  "paved-" + s.Name,
-		Postgres:   s.Postgres != nil,
-		Backup:     s.Postgres != nil && s.Backup != nil,
-		ConfigData: len(s.Env) > 0 || s.Postgres != nil,
+		Spec:           s,
+		Namespace:      "paved-" + s.Name,
+		SecretName:     s.Name + "-secrets",
+		Postgres:       s.Postgres != nil,
+		Backup:         s.Postgres != nil && s.Backup != nil,
+		TLS:            s.TLS != nil,
+		ConfigData:     len(s.Env) > 0 || s.Postgres != nil,
+		GenerateSecret: s.Postgres != nil,
+	}
+	if s.Postgres != nil && s.Postgres.ExistingSecret != "" {
+		data.SecretName = s.Postgres.ExistingSecret
+		data.GenerateSecret = false
 	}
 
 	tmpl, err := template.New("").Funcs(template.FuncMap{

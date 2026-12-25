@@ -3,12 +3,15 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - configmap.yaml
-{{- if .Postgres }}
+{{- if .GenerateSecret }}
   - secret.yaml
 {{- end }}
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+{{- if .TLS }}
+  - certificate.yaml
+{{- end }}
 {{- if .Postgres }}
   - postgres-service.yaml
   - postgres-statefulset.yaml

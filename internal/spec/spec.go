@@ -36,19 +36,25 @@ type Spec struct {
 	Env        map[string]string `yaml:"env,omitempty"`
 	Postgres   *PostgresSpec     `yaml:"postgres,omitempty"`
 	Backup     *BackupSpec       `yaml:"backup,omitempty"`
+	TLS        *TLSConfig        `yaml:"tls,omitempty"`
 }
 
 type PostgresSpec struct {
-	Enabled  bool   `yaml:"enabled"`
-	Image    string `yaml:"image,omitempty"`
-	Storage  string `yaml:"storage,omitempty"`
-	Password string `yaml:"password,omitempty"`
+	Enabled        bool   `yaml:"enabled"`
+	Image          string `yaml:"image,omitempty"`
+	Storage        string `yaml:"storage,omitempty"`
+	Password       string `yaml:"password,omitempty"`
+	ExistingSecret string `yaml:"existingSecret,omitempty"`
 }
 
 type BackupSpec struct {
 	Schedule      string `yaml:"schedule,omitempty"`
 	Storage       string `yaml:"storage,omitempty"`
 	RetentionDays int    `yaml:"retentionDays,omitempty"`
+}
+
+type TLSConfig struct {
+	Enabled bool `yaml:"enabled"`
 }
 
 func LoadFile(path string) (*Spec, error) {
@@ -80,6 +86,9 @@ func (s *Spec) applyDefaults() {
 	}
 	if s.HealthPath == "" {
 		s.HealthPath = "/"
+	}
+	if s.TLS != nil && !s.TLS.Enabled {
+		s.TLS = nil
 	}
 
 	if s.Postgres != nil {
@@ -145,8 +154,13 @@ func (s *Spec) Validate() error {
 		}
 	}
 	if s.Postgres != nil {
-		if s.Postgres.Password == "" {
-			return fmt.Errorf("postgres.password is required (local dev only; seal it before GitOps)")
+		switch {
+		case s.Postgres.Password == "" && s.Postgres.ExistingSecret == "":
+			return fmt.Errorf("postgres.password or postgres.existingSecret is required")
+		case s.Postgres.Password != "" && s.Postgres.ExistingSecret != "":
+			return fmt.Errorf("set only one of postgres.password or postgres.existingSecret")
+		case s.Postgres.ExistingSecret != "" && !nameRE.MatchString(s.Postgres.ExistingSecret):
+			return fmt.Errorf("postgres.existingSecret must be a lowercase DNS label: %q", s.Postgres.ExistingSecret)
 		}
 	}
 	if s.Backup != nil {

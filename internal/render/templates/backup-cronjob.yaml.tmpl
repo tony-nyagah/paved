@@ -36,7 +36,7 @@ spec:
                 - name: PGPASSWORD
                   valueFrom:
                     secretKeyRef:
-                      name: {{ .Spec.Name }}-secrets
+                      name: {{ .SecretName }}
                       key: postgres-password
                 - name: BACKUP_RETENTION_DAYS
                   value: {{ quote (printf "%d" .Spec.Backup.RetentionDays) }}

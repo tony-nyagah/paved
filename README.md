@@ -83,6 +83,25 @@ Default behavior:
 - If Postgres is enabled and `backup` is omitted, a nightly backup is enabled by default
 - Postgres user is `paved`; database is the app name
 
+For production/GitOps, set `postgres.existingSecret` instead of putting the password in the spec:
+
+```yaml
+postgres:
+  enabled: true
+  existingSecret: demo-secrets
+```
+
+`paved` then references that Secret instead of generating one. The Secret is created as a `SealedSecret` and committed to Git.
+
+Enable TLS with cert-manager:
+
+```yaml
+tls:
+  enabled: true
+```
+
+This adds a `Certificate` using the `letsencrypt-prod` `ClusterIssuer` and configures the Ingress for TLS. See `examples/oci-demo.yaml`.
+
 ## What gets rendered
 
 | Resource | Purpose |

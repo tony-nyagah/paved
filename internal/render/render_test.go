@@ -75,6 +75,43 @@ postgres:
 	}
 }
 
+func TestRenderWithTLSAndExistingSecret(t *testing.T) {
+	s, err := spec.Load([]byte(`
+name: demo
+image: traefik/whoami:v1.11
+port: 80
+domain: demo.nyagah.me
+postgres:
+  enabled: true
+  existingSecret: demo-secrets
+tls:
+  enabled: true
+`))
+	if err != nil {
+		t.Fatalf("load spec: %v", err)
+	}
+
+	dir := t.TempDir()
+	files, err := Render(s, dir)
+	if err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	wantFiles := 11 // 10 + certificate; no generated secret
+	if len(files) != wantFiles {
+		t.Errorf("rendered %d files, want %d", len(files), wantFiles)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "secret.yaml")); !os.IsNotExist(err) {
+		t.Error("secret.yaml exists with existingSecret")
+	}
+	mustContain(t, dir, "certificate.yaml", "kind: Certificate")
+	mustContain(t, dir, "certificate.yaml", "issuerRef:")
+	mustContain(t, dir, "ingress.yaml", "secretName: demo-tls")
+	mustContain(t, dir, "deployment.yaml", "name: demo-secrets")
+	if strings.Contains(read(t, dir, "kustomization.yaml"), "secret.yaml") {
+		t.Error("kustomization references generated secret.yaml")
+	}
+}
+
 func TestRenderWithoutPostgres(t *testing.T) {
 	s, err := spec.Load([]byte(`
 name: web

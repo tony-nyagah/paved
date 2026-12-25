@@ -104,7 +104,12 @@ func TestLoadErrors(t *testing.T) {
 		{
 			name: "postgres without password",
 			yaml: "name: demo\nimage: nginx\nport: 80\ndomain: x.test\npostgres:\n  enabled: true\n",
-			want: "postgres.password is required",
+			want: "postgres.password or postgres.existingSecret is required",
+		},
+		{
+			name: "postgres with both password and existingSecret",
+			yaml: "name: demo\nimage: nginx\nport: 80\ndomain: x.test\npostgres:\n  enabled: true\n  password: x\n  existingSecret: demo-secrets\n",
+			want: "set only one of postgres.password or postgres.existingSecret",
 		},
 		{
 			name: "backup without postgres",

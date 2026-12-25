@@ -7,9 +7,19 @@ metadata:
     app.kubernetes.io/name: {{ .Spec.Name }}
     app.kubernetes.io/managed-by: paved
   annotations:
+{{- if .TLS }}
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+{{- else }}
     traefik.ingress.kubernetes.io/router.entrypoints: web
+{{- end }}
 spec:
   ingressClassName: traefik
+{{- if .TLS }}
+  tls:
+    - hosts:
+        - {{ quote .Spec.Domain }}
+      secretName: {{ .Spec.Name }}-tls
+{{- end }}
   rules:
     - host: {{ quote .Spec.Domain }}
       http:
