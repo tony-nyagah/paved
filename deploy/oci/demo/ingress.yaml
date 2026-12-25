@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo
+  namespace: paved-demo
+  labels:
+    app.kubernetes.io/name: demo
+    app.kubernetes.io/managed-by: paved
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - "demo.nyagah.me"
+      secretName: demo-tls
+  rules:
+    - host: "demo.nyagah.me"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo
+                port:
+                  name: http

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-backups
+  namespace: paved-demo
+  labels:
+    app.kubernetes.io/name: demo-backup
+    app.kubernetes.io/managed-by: paved
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

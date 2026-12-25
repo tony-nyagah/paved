@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: demo-tls
+  namespace: paved-demo
+  labels:
+    app.kubernetes.io/name: demo
+    app.kubernetes.io/managed-by: paved
+spec:
+  secretName: demo-tls
+  dnsNames:
+    - "demo.nyagah.me"
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer

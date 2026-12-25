@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: paved-demo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/tony-nyagah/paved.git
+    targetRevision: main
+    path: deploy/oci/demo
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: paved-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false

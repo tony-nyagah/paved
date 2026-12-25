@@ -14,7 +14,7 @@ Working name. Early slice, not production-ready yet.
 
 ## Status
 
-Current slice: **slice 1 — spec to manifests**.
+Current slice: **slice 2 — TLS, GitOps and Oracle deployment**.
 
 Working on local k3s:
 
@@ -24,11 +24,12 @@ Working on local k3s:
 - optional Postgres StatefulSet with PVC
 - optional backup CronJob with restore verification and retention
 - unit tests, plus `kubectl`/k3s smoke test
+- TLS via cert-manager
+- Argo CD GitOps layout
+- Sealed Secrets support
 
 Not in this slice yet:
 
-- GitOps with Argo CD
-- TLS/cert-manager and production Ingress
 - Terraform/OpenTofu wiring
 - Prometheus/Grafana and alerts
 - sealed secrets
