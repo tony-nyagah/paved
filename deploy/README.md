@@ -56,10 +56,10 @@ kubectl apply -f deploy/argocd/demo-application.yaml
 
 ## R2 offsite backups
 
-The demo uses the existing `pretalx-backups` R2 bucket with prefix `paved/demo/`. The credentials live in the `demo-r2` SealedSecret (`r2-sealedsecret.yaml`). The backup Job:
+The demo uses the existing `oracle-server-backups` R2 bucket with prefix `paved/demo/`. The credentials live in the `demo-r2` SealedSecret (`r2-sealedsecret.yaml`). The backup Job:
 
 1. runs `pg_dump`
-2. uploads the dump to `r2:<bucket>/paved/<app>/`
+2. uploads the dump to `r2:oracle-server-backups/paved/<app>/`
 3. downloads it again
 4. compares the downloaded copy byte-for-byte with the local dump
 5. restores from the downloaded copy into a temporary database
@@ -70,8 +70,8 @@ Verified on Oracle on 2026-12-25:
 
 ```text
 backup written: /backups/demo-20261225T151510Z.dump (2622 bytes)
-offsite upload written: r2:pretalx-backups/paved/demo/demo-20261225T151510Z.dump
-offsite copy verified byte-for-byte: r2:pretalx-backups/paved/demo/demo-20261225T151510Z.dump
+offsite upload written: r2:oracle-server-backups/paved/demo/demo-20261225T151510Z.dump
+offsite copy verified byte-for-byte: r2:oracle-server-backups/paved/demo/demo-20261225T151510Z.dump
 restore verified: 1 public tables
 offsite retention applied: keeping 7 days
 ```
