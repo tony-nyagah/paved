@@ -157,8 +157,8 @@ retention applied: keeping 7 days
 
 ## Roadmap
 
-- Slice 2: deploy to the Oracle k3s cluster, TLS, and Argo CD
-- Slice 3: offsite backups to Hetzner, external uptime check, Prometheus/Grafana, alerts
+- Slice 2: Oracle k3s, cert-manager, Argo CD, Sealed Secrets (in progress)
+- Slice 3: offsite backups to Cloudflare R2, external uptime check, Prometheus/Grafana, alerts
 - Slice 4: one real tenant, load test, runbook, and the public case study
 
 ## Related
