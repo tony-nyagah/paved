@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: demo
     app.kubernetes.io/managed-by: paved
   annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
 spec:
   ingressClassName: traefik
   tls:
